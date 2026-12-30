@@ -1,4 +1,4 @@
-# dicom-id-restamp
+# 🏷️ dicom-id-restamp
 
 DICOM metadata batch edit
 
@@ -74,3 +74,5 @@ uv run python restamp.py --pid <patient_id> --acc <accession> <src_folder> <dest
 pip install pydicom
 python restamp.py --pid <patient_id> --acc <accession> <src_folder> <dest_folder>
 ```
+
+<br>
