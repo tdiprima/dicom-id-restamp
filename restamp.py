@@ -11,6 +11,7 @@ For every DICOM file found in <src_folder>:
   - Writes the modified file into <dest_folder> (preserving the filename).
 
 The destination folder is created automatically if it does not exist.
+It must differ from the source folder. Existing files are never overwritten.
 
 Examples:
     oops --pid patient1 --acc acc1 /data2/patient1 /data2/dest/patient1
@@ -20,6 +21,7 @@ Examples:
 import argparse
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 import pydicom
@@ -35,7 +37,7 @@ def is_dicom(filepath):
 
 
 def process_file(src_path, dest_path, accession, patient_id):
-    """Read a DICOM file, update the tags, and write to dest_path."""
+    """Read a DICOM file, update the tags, and write to a new file at dest_path."""
     try:
         ds = pydicom.dcmread(src_path, force=True)
     except Exception as e:
@@ -46,7 +48,19 @@ def process_file(src_path, dest_path, accession, patient_id):
     ds.PatientID = patient_id
 
     try:
-        ds.save_as(dest_path)
+        with tempfile.TemporaryDirectory(dir=os.path.dirname(dest_path)) as tmp_dir:
+            tmp_path = os.path.join(tmp_dir, "restamped")
+            ds.save_as(tmp_path)
+            # Exclusive create claims the name; os.replace alone would overwrite.
+            open(dest_path, "xb").close()
+            try:
+                os.replace(tmp_path, dest_path)
+            except BaseException:
+                os.unlink(dest_path)
+                raise
+    except FileExistsError:
+        print(f"  WARNING: Destination already exists, not overwritten: {dest_path}")
+        return False
     except Exception as e:
         print(f"  WARNING: Could not write {dest_path}: {e}")
         return False
@@ -78,6 +92,11 @@ def main():
 
     # Create destination folder if needed
     Path(dest_folder).mkdir(parents=True, exist_ok=True)
+
+    # samefile also catches symlinks and different spellings of the same path
+    if os.path.samefile(src_folder, dest_folder):
+        print("ERROR: Source and destination are the same folder.")
+        sys.exit(1)
 
     print(f"Patient ID       : {patient_id}")
     print(f"Accession Number : {accession}")

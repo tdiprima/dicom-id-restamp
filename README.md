@@ -10,26 +10,26 @@ Medical imaging workflows sometimes produce studies with placeholder, conflictin
 
 ## What This Tool Does
 
-`restamp` reads every DICOM file in a source folder, stamps a new Accession Number (`A<ID>`) and Patient ID (`P<ID>`) derived from a single identifier string you supply, and writes the updated files to a destination folder — leaving the originals untouched. Non-DICOM files are silently skipped. The destination directory is created automatically if it doesn't exist.
+`restamp.py` reads every DICOM file in a source folder, stamps the Patient ID (`--pid`) and Accession Number (`--acc`) you supply, and writes the updated files to a destination folder — leaving the originals untouched. Non-DICOM files are silently skipped. The destination directory is created automatically if it doesn't exist. It must differ from the source folder, and files already in it are never overwritten.
 
 ## Example
 
 Given a folder of DICOM slices from a test study:
 
 ```
-restamp 00123 /data/raw_study /data/restamped_study
+uv run restamp.py --pid P00123 --acc A00123 /data/raw_study /data/restamped_study
 ```
 
 Every DICOM file in `/data/raw_study` gets written to `/data/restamped_study` with:
 
-- `AccessionNumber` → `A00123`
 - `PatientID` → `P00123`
+- `AccessionNumber` → `A00123`
 
 Output:
 
 ```
-Accession Number : A00123
 Patient ID       : P00123
+Accession Number : A00123
 Source           : /data/raw_study
 Destination      : /data/restamped_study
 
@@ -56,12 +56,13 @@ uv sync
 ### Run
 
 ```bash
-uv run restamp <STR> <src_folder> <dest_folder>
+uv run restamp.py --pid <patient_id> --acc <accession> <src_folder> <dest_folder>
 ```
 
 | Argument | Description |
 |---|---|
-| `STR` | Identifier string. Sets `AccessionNumber` to `A<STR>` and `PatientID` to `P<STR>`. |
+| `--pid` | Patient ID to set. Required. |
+| `--acc` | Accession Number to set. Required. |
 | `src_folder` | Folder containing source DICOM files. |
 | `dest_folder` | Output folder. Created automatically if it does not exist. |
 
@@ -69,5 +70,5 @@ uv run restamp <STR> <src_folder> <dest_folder>
 
 ```bash
 pip install pydicom
-python restamp.py <STR> <src_folder> <dest_folder>
+python restamp.py --pid <patient_id> --acc <accession> <src_folder> <dest_folder>
 ```
