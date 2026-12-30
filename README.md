@@ -10,7 +10,7 @@ Medical imaging workflows sometimes produce studies with placeholder, conflictin
 
 ## What This Tool Does
 
-`restamp.py` reads every DICOM file in a source folder, stamps the Patient ID (`--pid`) and Accession Number (`--acc`) you supply, and writes the updated files to a destination folder — leaving the originals untouched. Non-DICOM files are skipped. The destination directory is created automatically if it doesn't exist. It must differ from the source folder, and files already in it are never overwritten.
+`restamp.py` reads every DICOM file in a source folder, stamps the Patient ID (`--pid`) and Accession Number (`--acc`) you supply, and writes the updated files to a destination folder — leaving the originals untouched. Non-DICOM files are skipped. So are DICOM files that lack the standard `DICM` header, unless they contain both `SOPClassUID` and `SOPInstanceUID`. The destination directory is created automatically if it doesn't exist. It must differ from the source folder, and files already in it are never overwritten.
 
 ## Example
 
