@@ -31,33 +31,30 @@ import pydicom
 from pydicom.errors import InvalidDicomError
 
 
-def is_dicom(filepath):
-    """Return True if the file is DICOM, False if not. Raise if it cannot be read."""
+def read_dicom(filepath):
+    """Return the dataset, or None if the file is not DICOM. Raise if it cannot be read."""
     try:
-        pydicom.dcmread(filepath, stop_before_pixels=True)
-        return True
+        ds = pydicom.dcmread(filepath)
     except InvalidDicomError:
-        pass
+        pass  # no DICM header, which pydicom detects before parsing the file
+    else:
+        if not ds:
+            raise ValueError("DICOM header with no data after it")
+        return ds
 
     # Some real DICOM files lack the header. force=True also accepts junk,
-    # so require a tag that every DICOM image has.
+    # so require the identifiers that every DICOM object has.
     try:
-        ds = pydicom.dcmread(filepath, stop_before_pixels=True, force=True)
-        return "SOPClassUID" in ds
+        ds = pydicom.dcmread(filepath, force=True)
+        return ds if ds.get("SOPClassUID") and ds.get("SOPInstanceUID") else None
     except OSError:
         raise
     except Exception:
-        return False
+        return None
 
 
-def process_file(src_path, dest_path, accession, patient_id):
-    """Read a DICOM file, update the tags, and write to a new file at dest_path."""
-    try:
-        ds = pydicom.dcmread(src_path, force=True)
-    except Exception as e:
-        print(f"  FAILED: Could not read {src_path}: {e}", file=sys.stderr)
-        return False
-
+def process_file(ds, dest_path, accession, patient_id):
+    """Update the tags in ds and write it to a new file at dest_path."""
     ds.AccessionNumber = accession
     ds.PatientID = patient_id
 
@@ -129,20 +126,20 @@ def main():
             continue
 
         try:
-            dicom = is_dicom(src_path)
+            ds = read_dicom(src_path)
         except Exception as e:
             print(f"  FAILED: Could not read {src_path}: {e}", file=sys.stderr)
             failed += 1
             continue
 
-        if not dicom:
+        if ds is None:
             print(f"  Skipping (not DICOM): {filename}")
             skipped += 1
             continue
 
         dest_path = os.path.join(dest_folder, filename)
 
-        if process_file(src_path, dest_path, accession, patient_id):
+        if process_file(ds, dest_path, accession, patient_id):
             print(f"  OK: {filename}")
             processed += 1
         else:

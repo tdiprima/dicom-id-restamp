@@ -22,6 +22,7 @@ class OverwriteProtectionTest(unittest.TestCase):
         ds.file_meta = FileMetaDataset()
         ds.file_meta.TransferSyntaxUID = ExplicitVRLittleEndian
         ds.SOPClassUID = CTImageStorage
+        ds.SOPInstanceUID = "1.2.3"
         ds.PatientID = "old"
         ds.AccessionNumber = "old"
         ds.save_as(self.src / "a.dcm")
@@ -80,12 +81,30 @@ class OverwriteProtectionTest(unittest.TestCase):
         ds = pydicom.dcmread(self.src / "a.dcm", force=True)
         ds.save_as(self.src / "b.dcm", enforce_file_format=False)
         ds.file_meta.MediaStorageSOPClassUID = CTImageStorage
-        ds.file_meta.MediaStorageSOPInstanceUID = ds.SOPInstanceUID = "1.2.3"
+        ds.file_meta.MediaStorageSOPInstanceUID = ds.SOPInstanceUID
         ds.save_as(self.src / "c.dcm", enforce_file_format=True)
         self.assertNotEqual((self.src / "b.dcm").read_bytes()[128:132], b"DICM")
         self.assertEqual((self.src / "c.dcm").read_bytes()[128:132], b"DICM")
         self.assertEqual(self.run_main(self.dest), 0)
         self.assertEqual(len(os.listdir(self.dest)), 3)
+
+    def test_headerless_file_without_identifiers_is_skipped(self):
+        ds = pydicom.dcmread(self.src / "a.dcm", force=True)
+        del ds.SOPInstanceUID
+        ds.save_as(self.src / "b.dcm")
+        self.assertEqual(self.run_main(self.dest), 0)
+        self.assertEqual(os.listdir(self.dest), ["a.dcm"])
+
+    def test_header_without_data_fails(self):
+        (self.src / "b.dcm").write_bytes(bytes(128) + b"DICM")
+        self.assertEqual(self.run_main(self.dest), 1)
+        self.assertEqual(os.listdir(self.dest), ["a.dcm"])
+
+    def test_file_with_header_is_read_once(self):
+        (self.src / "b.dcm").write_bytes(bytes(128) + b"DICM" + self.original)
+        with mock.patch("restamp.pydicom.dcmread", wraps=pydicom.dcmread) as read:
+            self.assertIsNotNone(restamp.read_dicom(self.src / "b.dcm"))
+        self.assertEqual(read.call_count, 1)
 
     def test_unreadable_file_fails_but_others_continue(self):
         real_read = pydicom.dcmread
