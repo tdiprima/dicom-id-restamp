@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-oops - Re-stamp Accession Number and Patient ID in DICOM files.
+restamp.py - Re-stamp Accession Number and Patient ID in DICOM files.
 
 Usage:
-    oops --pid <patient_id> --acc <accession> <src_folder> <dest_folder>
+    uv run python restamp.py --pid <patient_id> --acc <accession> <src_folder> <dest_folder>
 
 For every DICOM file found in <src_folder>:
   - Sets Patient ID        to the given value
@@ -14,8 +14,8 @@ The destination folder is created automatically if it does not exist.
 It must differ from the source folder. Existing files are never overwritten.
 
 Examples:
-    oops --pid patient1 --acc acc1 /data2/patient1 /data2/dest/patient1
-    oops --pid patient3 --acc acc3 /data2/patient3 /data2/dest/patient3
+    uv run python restamp.py --pid patient1 --acc acc1 /data2/patient1 /data2/dest/patient1
+    uv run python restamp.py --pid patient3 --acc acc3 /data2/patient3 /data2/dest/patient3
 """
 
 import argparse
@@ -70,7 +70,6 @@ def process_file(src_path, dest_path, accession, patient_id):
 
 def main():
     parser = argparse.ArgumentParser(
-        prog="oops",
         description="Re-stamp Accession Number and Patient ID in DICOM files.",
     )
     parser.add_argument("--pid", required=True, help="Patient ID to set")

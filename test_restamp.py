@@ -30,7 +30,7 @@ class OverwriteProtectionTest(unittest.TestCase):
         self.assertEqual((self.src / "a.dcm").read_bytes(), self.original)
 
     def run_main(self, dest):
-        argv = ["oops", "--pid", "P1", "--acc", "A1", str(self.src), str(dest)]
+        argv = ["restamp.py", "--pid", "P1", "--acc", "A1", str(self.src), str(dest)]
         with mock.patch("sys.argv", argv), mock.patch("builtins.print"):
             restamp.main()
 

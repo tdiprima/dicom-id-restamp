@@ -17,7 +17,7 @@ Medical imaging workflows sometimes produce studies with placeholder, conflictin
 Given a folder of DICOM slices from a test study:
 
 ```
-uv run restamp.py --pid P00123 --acc A00123 /data/raw_study /data/restamped_study
+uv run python restamp.py --pid P00123 --acc A00123 /data/raw_study /data/restamped_study
 ```
 
 Every DICOM file in `/data/raw_study` gets written to `/data/restamped_study` with:
@@ -56,7 +56,7 @@ uv sync
 ### Run
 
 ```bash
-uv run restamp.py --pid <patient_id> --acc <accession> <src_folder> <dest_folder>
+uv run python restamp.py --pid <patient_id> --acc <accession> <src_folder> <dest_folder>
 ```
 
 | Argument | Description |
