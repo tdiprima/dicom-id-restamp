@@ -10,7 +10,7 @@ Medical imaging workflows sometimes produce studies with placeholder, conflictin
 
 ## What This Tool Does
 
-`restamp.py` reads every DICOM file in a source folder, stamps the Patient ID (`--pid`) and Accession Number (`--acc`) you supply, and writes the updated files to a destination folder — leaving the originals untouched. Non-DICOM files are silently skipped. The destination directory is created automatically if it doesn't exist. It must differ from the source folder, and files already in it are never overwritten.
+`restamp.py` reads every DICOM file in a source folder, stamps the Patient ID (`--pid`) and Accession Number (`--acc`) you supply, and writes the updated files to a destination folder — leaving the originals untouched. Non-DICOM files are skipped. The destination directory is created automatically if it doesn't exist. It must differ from the source folder, and files already in it are never overwritten.
 
 ## Example
 
@@ -37,8 +37,10 @@ Destination      : /data/restamped_study
   OK: CT.002.dcm
   Skipping (not DICOM): Thumbs.db
 
-Done. 2 file(s) processed, 1 skipped.
+Done. 2 file(s) processed, 1 skipped, 0 failed.
 ```
+
+Failures (unreadable file, failed write, or a file already in the destination) are reported on stderr and counted separately from skips. The exit status is `1` if any file failed, `0` otherwise.
 
 ## Usage
 
